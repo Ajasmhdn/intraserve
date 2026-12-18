@@ -4,9 +4,18 @@ const cors = require("cors");
 const cookieParser = require("cookie-parser");
 const User = require("./models/User");
 const { createAuthRouter } = require("./auth/routes");
+const Ticket = require("./models/Ticket");
+const Comment = require("./models/Comment");
+const { createTicketRouter } = require("./tickets/routes");
 const { errorHandler, notFound } = require("./middleware/errorHandler");
 
-function createApp({ config, userModel = User, comparePassword } = {}) {
+function createApp({
+  config,
+  userModel = User,
+  ticketModel = Ticket,
+  commentModel = Comment,
+  comparePassword,
+} = {}) {
   if (!config) throw new Error("Application configuration is required.");
   const app = express();
   app.disable("x-powered-by");
@@ -15,7 +24,7 @@ function createApp({ config, userModel = User, comparePassword } = {}) {
     cors({
       origin: config.CLIENT_ORIGIN,
       credentials: true,
-      methods: ["GET", "POST"],
+      methods: ["GET", "POST", "PATCH"],
       allowedHeaders: ["Content-Type", "X-CSRF-Token"],
     }),
   );
@@ -25,6 +34,15 @@ function createApp({ config, userModel = User, comparePassword } = {}) {
   app.use(
     "/api/auth",
     createAuthRouter({ User: userModel, config, comparePassword }),
+  );
+  app.use(
+    "/api/tickets",
+    createTicketRouter({
+      Ticket: ticketModel,
+      Comment: commentModel,
+      User: userModel,
+      config,
+    }),
   );
   app.use(notFound);
   app.use(errorHandler);
