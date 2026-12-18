@@ -6,8 +6,9 @@
   "scripts": {
     "start": "node src/server.js",
     "seed:admin": "node src/seed-admin.js",
+    "seed:demo": "node src/seed-demo.js",
     "test": "node --test",
-    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/env.js && node --check src/models/User.js && node --check src/models/Ticket.js && node --check src/models/Comment.js && node --check src/auth/service.js && node --check src/auth/csrf.js && node --check src/auth/routes.js && node --check src/tickets/service.js && node --check src/tickets/routes.js && node --check src/middleware/requireAuth.js && node --check src/middleware/errorHandler.js && node --check src/seed-admin.js"
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/env.js && node --check src/db.js && node --check src/models/User.js && node --check src/models/Ticket.js && node --check src/models/Comment.js && node --check src/auth/service.js && node --check src/auth/csrf.js && node --check src/auth/routes.js && node --check src/tickets/service.js && node --check src/tickets/routes.js && node --check src/users/service.js && node --check src/users/routes.js && node --check src/dashboard/service.js && node --check src/dashboard/routes.js && node --check src/middleware/requireAuth.js && node --check src/middleware/errorHandler.js && node --check src/seed-admin.js && node --check src/seed-demo.js"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

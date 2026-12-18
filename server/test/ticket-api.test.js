@@ -67,6 +67,17 @@ const userModel = {
   findById(id) {
     return Promise.resolve(users[id] || null);
   },
+  async findOneAndUpdate(query, update) {
+    const user = users[query._id];
+    if (
+      !user ||
+      user.role !== query.role ||
+      user.isActive !== query.isActive
+    ) return null;
+    user.assignmentRevision = (user.assignmentRevision || 0) +
+      update.$inc.assignmentRevision;
+    return user;
+  },
 };
 
 const ticketModel = {

@@ -211,6 +211,12 @@ test("inactive accounts cannot login or use an existing session", async () => {
   });
   assert.equal(meResponse.status, 401);
 
+  activeUser = { ...employee, sessionVersion: 1 };
+  const staleSessionResponse = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { cookie: sessionCookie },
+  });
+  assert.equal(staleSessionResponse.status, 401);
+
   loginUser = { ...employee, isActive: false };
   const inactiveLogin = await fetch(`${baseUrl}/api/auth/login`, {
     method: "POST",

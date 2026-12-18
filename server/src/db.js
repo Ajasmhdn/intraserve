@@ -5,4 +5,22 @@ async function connectDatabase(uri) {
   await mongoose.connect(uri, { serverSelectionTimeoutMS: 5000 });
 }
 
-module.exports = { connectDatabase };
+async function withTransaction({ User, Ticket }, operation) {
+  const connection = (User && User.db) || (Ticket && Ticket.db);
+  if (!connection || typeof connection.startSession !== "function") {
+    return operation(null);
+  }
+
+  const session = await connection.startSession();
+  try {
+    let result;
+    await session.withTransaction(async () => {
+      result = await operation(session);
+    });
+    return result;
+  } finally {
+    await session.endSession();
+  }
+}
+
+module.exports = { connectDatabase, withTransaction };

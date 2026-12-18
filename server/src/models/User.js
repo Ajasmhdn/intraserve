@@ -1,5 +1,14 @@
 const mongoose = require("mongoose");
 
+const accountHistorySchema = new mongoose.Schema(
+  {
+    action: { type: String, enum: ["created", "deactivated", "reactivated"], required: true },
+    actor: { type: mongoose.Schema.Types.ObjectId, ref: "User", required: true },
+    at: { type: Date, required: true, default: Date.now },
+  },
+  { _id: false },
+);
+
 const userSchema = new mongoose.Schema(
   {
     name: { type: String, required: true, trim: true, maxlength: 120 },
@@ -19,6 +28,9 @@ const userSchema = new mongoose.Schema(
     },
     isActive: { type: Boolean, required: true, default: true },
     deactivatedAt: { type: Date, default: null },
+    sessionVersion: { type: Number, required: true, default: 0 },
+    assignmentRevision: { type: Number, required: true, default: 0 },
+    accountHistory: { type: [accountHistorySchema], default: [] },
   },
   { timestamps: true },
 );

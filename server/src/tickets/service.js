@@ -3,6 +3,7 @@ const {
   CATEGORIES,
   STATUSES,
 } = require("../models/Ticket");
+const { withTransaction: runTransaction } = require("../db");
 
 const categories = CATEGORIES;
 const statuses = STATUSES;
@@ -55,7 +56,7 @@ function domainError(status, code, message) {
   return error;
 }
 
-function createTicketService({ Ticket, Comment, User }) {
+function createTicketService({ Ticket, Comment, User, withTransaction = runTransaction }) {
   async function createTicket(user, input) {
     if (user.role !== "employee") {
       throw domainError(403, "FORBIDDEN", "Only employees can create tickets.");
@@ -129,41 +130,50 @@ function createTicketService({ Ticket, Comment, User }) {
     if (!parsed.success) {
       throw domainError(400, "INVALID_INPUT", "Assignment fields are invalid.");
     }
-    const assignee = await User.findOne({
-      _id: parsed.data.assigneeId,
-      role: "support",
-      isActive: true,
-    }).lean();
-    if (!assignee) {
-      throw domainError(409, "ASSIGNEE_UNAVAILABLE", "The requested assignee is not an active support user.");
-    }
-    const ticket = await Ticket.findOne({
-      _id: ticketId,
-      status: { $nin: ["Resolved", "Closed"] },
+    return withTransaction({ User, Ticket }, async (session) => {
+      const assignee = await User.findOneAndUpdate(
+        {
+          _id: parsed.data.assigneeId,
+          role: "support",
+          isActive: true,
+        },
+        { $inc: { assignmentRevision: 1 } },
+        session ? { session } : {},
+      );
+      if (!assignee) {
+        throw domainError(409, "ASSIGNEE_UNAVAILABLE", "The requested assignee is not an active support user.");
+      }
+      let ticketQuery = Ticket.findOne({
+        _id: ticketId,
+        status: { $nin: ["Resolved", "Closed"] },
+      });
+      if (session) ticketQuery = ticketQuery.session(session);
+      const ticket = await ticketQuery;
+      if (!ticket) {
+        throw domainError(404, "NOT_FOUND", "Ticket was not found or can no longer be reassigned.");
+      }
+      const previousAssignee = ticket.assignee ? idString(ticket.assignee) : null;
+      const previousStatus = ticket.status;
+      ticket.assignee = parsed.data.assigneeId;
+      ticket.status = "Assigned";
+      if (!Array.isArray(ticket.assignmentHistory)) ticket.assignmentHistory = [];
+      if (!Array.isArray(ticket.statusHistory)) ticket.statusHistory = [];
+      ticket.assignmentHistory.push({
+        from: previousAssignee,
+        to: parsed.data.assigneeId,
+        actor: user.id,
+        at: new Date(),
+      });
+      ticket.statusHistory.push({
+        from: previousStatus,
+        to: "Assigned",
+        actor: user.id,
+        at: new Date(),
+      });
+      if (session) await ticket.save({ session });
+      else await ticket.save();
+      return ticket;
     });
-    if (!ticket) {
-      throw domainError(404, "NOT_FOUND", "Ticket was not found or can no longer be reassigned.");
-    }
-    const previousAssignee = ticket.assignee ? idString(ticket.assignee) : null;
-    const previousStatus = ticket.status;
-    ticket.assignee = parsed.data.assigneeId;
-    ticket.status = "Assigned";
-    if (!Array.isArray(ticket.assignmentHistory)) ticket.assignmentHistory = [];
-    if (!Array.isArray(ticket.statusHistory)) ticket.statusHistory = [];
-    ticket.assignmentHistory.push({
-      from: previousAssignee,
-      to: parsed.data.assigneeId,
-      actor: user.id,
-      at: new Date(),
-    });
-    ticket.statusHistory.push({
-      from: previousStatus,
-      to: "Assigned",
-      actor: user.id,
-      at: new Date(),
-    });
-    await ticket.save();
-    return ticket;
   }
 
   async function transitionTicket(user, ticketId, input) {

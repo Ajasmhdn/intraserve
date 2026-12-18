@@ -67,13 +67,14 @@ function makeStore(initialTicket = makeTicket()) {
   };
 
   const User = {
-    findOne() {
+    async findOneAndUpdate(filter, update) {
+      assert.equal(filter.role, "support");
+      assert.equal(filter.isActive, true);
+      assert.deepEqual(update, { $inc: { assignmentRevision: 1 } });
       return {
-        lean: async () => ({
           _id: { toString: () => "cccccccccccccccccccccccc" },
           role: "support",
           isActive: true,
-        }),
       };
     },
   };

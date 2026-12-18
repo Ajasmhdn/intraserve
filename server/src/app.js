@@ -7,6 +7,8 @@ const { createAuthRouter } = require("./auth/routes");
 const Ticket = require("./models/Ticket");
 const Comment = require("./models/Comment");
 const { createTicketRouter } = require("./tickets/routes");
+const { createUserRouter } = require("./users/routes");
+const { createDashboardRouter } = require("./dashboard/routes");
 const { errorHandler, notFound } = require("./middleware/errorHandler");
 
 function createApp({
@@ -15,6 +17,7 @@ function createApp({
   ticketModel = Ticket,
   commentModel = Comment,
   comparePassword,
+  hashPassword,
 } = {}) {
   if (!config) throw new Error("Application configuration is required.");
   const app = express();
@@ -43,6 +46,19 @@ function createApp({
       User: userModel,
       config,
     }),
+  );
+  app.use(
+    "/api/users",
+    createUserRouter({
+      User: userModel,
+      Ticket: ticketModel,
+      config,
+      hashPassword,
+    }),
+  );
+  app.use(
+    "/api/dashboard",
+    createDashboardRouter({ User: userModel, Ticket: ticketModel, config }),
   );
   app.use(notFound);
   app.use(errorHandler);

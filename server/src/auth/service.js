@@ -28,7 +28,7 @@ function createAuthService({ User, config, comparePassword = bcrypt.compare }) {
     if (!user || !(await comparePassword(parsed.data.password, user.passwordHash))) {
       return { ok: false, status: 401, code: "INVALID_CREDENTIALS", message: "Email or password is incorrect." };
     }
-    const token = jwt.sign({}, config.JWT_SECRET, {
+    const token = jwt.sign({ sessionVersion: user.sessionVersion || 0 }, config.JWT_SECRET, {
       subject: user._id.toString(),
       expiresIn: "15m",
       issuer: "intraserve",
@@ -51,6 +51,10 @@ function createAuthService({ User, config, comparePassword = bcrypt.compare }) {
     if (!payload || typeof payload.sub !== "string") return null;
     const user = await User.findById(payload.sub);
     if (!user || !user.isActive) return null;
+    const tokenVersion = payload.sessionVersion === undefined ? 0 : payload.sessionVersion;
+    if (!Number.isInteger(tokenVersion) || tokenVersion !== (user.sessionVersion || 0)) {
+      return null;
+    }
     return publicUser(user);
   }
 
