@@ -1,0 +1,25 @@
+{
+  "name": "intraserve-server",
+  "version": "1.0.0",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "seed:admin": "node src/seed-admin.js",
+    "seed:demo": "node src/seed-demo.js",
+    "test": "node --test",
+    "check": "node --check src/server.js && node --check src/app.js && node --check src/config/env.js && node --check src/db.js && node --check src/models/User.js && node --check src/models/Ticket.js && node --check src/models/Comment.js && node --check src/auth/service.js && node --check src/auth/csrf.js && node --check src/auth/routes.js && node --check src/tickets/service.js && node --check src/tickets/routes.js && node --check src/users/service.js && node --check src/users/routes.js && node --check src/dashboard/service.js && node --check src/dashboard/routes.js && node --check src/middleware/requireAuth.js && node --check src/middleware/errorHandler.js && node --check src/seed-admin.js && node --check src/seed-demo.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^9.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.13.6",
+    "zod": "^4.6.7"
+  }
+}
