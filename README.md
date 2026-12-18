@@ -134,6 +134,7 @@ intraserve/
 │   ├── screenshots/            # Live UI screenshots across roles
 │   ├── API.md                  # Complete REST API specification
 │   └── TESTING.md              # Verification scope, results, and limitations
+│   ├── CODE0_DEVELOPMENT       # Code0 AI development experience and contribution report
 ├── .env.example
 ├── .gitignore
 ├── AGENTS.md
